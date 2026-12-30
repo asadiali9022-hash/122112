@@ -1,1 +1,562 @@
-
+<!DOCTYPE html>  <html lang="fa" dir="rtl">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1">  
+<title>نبرد پادشاهان</title>  
+<style>  
+*{box-sizing:border-box}  
+:root{--gold:#f3ce78;--dark:#101912;--panel:#1b3024;--text:#fff1d1;--border:rgba(243,206,120,.35)}  
+body{margin:0;min-height:100vh;color:var(--text);font-family:Tahoma,Arial;background:radial-gradient(ellipse at 50% 0%,#38543a,transparent 55%),linear-gradient(145deg,#101912,#17271c 55%,#0b130e)}  
+button{font-family:inherit;cursor:pointer}  
+header{text-align:center;padding:17px 12px;background:linear-gradient(#263d2b,#142219);border-bottom:3px solid #a87932;box-shadow:0 5px 22px #0009}  
+header h1{margin:0;color:var(--gold);font-size:clamp(22px,5vw,34px);text-shadow:0 3px 8px #000}  
+header small{display:block;color:#d9c89f;margin-top:7px}  
+.resources{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px;max-width:900px;margin:auto}  
+.resource{text-align:center;padding:10px 4px;background:linear-gradient(145deg,#344a35,#19291e);border:1px solid var(--border);border-radius:11px;box-shadow:0 3px 9px #0006}  
+.resource span{display:block;font-size:19px}  
+.resource b{display:block;color:var(--gold);margin-top:5px;font-size:14px}  
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 10px 14px}  
+nav button,.main-btn{color:#fff0c9;font-weight:bold;border:1px solid #c69b50;border-radius:9px;padding:11px 16px;background:linear-gradient(#80602d,#49351c);box-shadow:inset 0 1px #ffffff35,0 3px 7px #0008}  
+nav button.active{background:linear-gradient(#d5ad5c,#795323);color:#21190d}  
+main{max-width:1050px;margin:auto;padding:8px 12px 35px}  
+.tab{display:none;animation:fadeIn .25s ease}  
+.tab.active{display:block}  
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}  
+.section-title{text-align:center;color:var(--gold);font-size:21px;margin:12px 0 16px;text-shadow:0 2px 5px #000}  
+.panel{background:linear-gradient(145deg,#2b4432,#17271d);border:1px solid var(--border);border-radius:13px;padding:13px;margin:12px 0;box-shadow:0 5px 15px #0007,inset 0 1px #ffffff12}  
+.muted{color:#c5b99c;font-size:13px;line-height:1.8}  
+.gold{color:var(--gold)}  
+button:disabled{opacity:.45;cursor:not-allowed}  
+.city-map{position:relative;overflow:hidden;min-height:410px;border:3px solid #8a6938;border-radius:16px;background:radial-gradient(ellipse at 50% 45%,#69814b,#405c37 48%,#263d2c);box-shadow:inset 0 0 45px #10190c,0 6px 16px #0008}  
+.city-map:before{content:"";position:absolute;inset:0;opacity:.24;pointer-events:none;background:repeating-linear-gradient(35deg,transparent 0 35px,#d8d09a12 36px 38px),repeating-linear-gradient(125deg,transparent 0 42px,#10190c22 43px 45px)}  
+.map-road{position:absolute;left:-10%;top:48%;width:120%;height:45px;transform:rotate(-13deg);background:linear-gradient(#8b805b,#b3a276,#71664a);border-block:3px solid #51472e;opacity:.8}  
+.map-river{position:absolute;right:-10%;top:0;width:28%;height:100%;transform:rotate(8deg);background:linear-gradient(90deg,#285c68,#478b91,#285461);opacity:.8;border-left:3px solid #8cb4a0}  
+.map-building{position:absolute;width:92px;min-height:82px;padding:6px 3px;border:1px solid #e6c77d;border-radius:10px;color:#fff1cf;text-shadow:0 2px 3px #000;background:linear-gradient(145deg,#795d37,#382b1c);box-shadow:0 5px 9px #0009,inset 0 1px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.2s}  
+.map-building:active{transform:scale(.96)}  
+.map-building .building-icon{font-size:31px}  
+.map-building .building-name{font-size:11px;font-weight:bold}  
+.map-building .building-level{font-size:10px;color:#ffe29a;margin-top:3px}  
+.map-building.selected{outline:3px solid #ffe7a0;box-shadow:0 0 18px #ffdb76}  
+#mapBuildings{position:absolute;inset:0}  
+.building-detail h3{margin:0 0 8px;color:var(--gold)}  
+.building-detail p{line-height:1.8;margin:6px 0}  
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}  
+.action-row button{flex:1;min-width:120px}  
+.log-list{max-height:150px;overflow:auto;font-size:12px;line-height:2;color:#d9d0b8}  
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}  
+.game-card{background:linear-gradient(145deg,#304a35,#1a2c20);border:1px solid var(--border);border-radius:12px;padding:11px;text-align:center;box-shadow:0 4px 10px #0006}  
+.game-card h3{font-size:14px;color:var(--gold);margin:7px 0}  
+.game-card p{font-size:12px;color:#d6cbb0;line-height:1.8}  
+.game-card .big-icon{font-size:35px}  
+.hero-card{overflow:hidden;padding:0}  
+.hero-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#17251b;border-bottom:1px solid var(--border)}  
+.hero-info{padding:9px}  
+.hero-info h3{margin:4px 0;color:var(--gold);font-size:14px}  
+.hero-info p{margin:5px 0;font-size:11px;line-height:1.7}  
+.rarity{font-size:11px;font-weight:bold}  
+.rarity-معمولی{color:#d0d0c0}.rarity-غیرمعمول{color:#7ed58a}.rarity-نادر{color:#68b9ff}.rarity-حماسی{color:#c18aff}.rarity-اسطوره‌ای{color:#ffbd55}.rarity-افسانه‌ای{color:#ff7777}  
+.stars{color:#ffd75e;letter-spacing:2px}  
+.progress{height:9px;border-radius:20px;background:#0d170f;overflow:hidden;border:1px solid #ffffff20;margin:7px 0}  
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8b652e,#f5d47e)}  
+.queue-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;margin:6px 0;border:1px solid #ffffff20;border-radius:8px;background:#142219;font-size:12px}  
+.notice{padding:10px;border-radius:8px;background:#17271d;border:1px solid var(--border);line-height:1.8;font-size:13px}  
+.mission-card{border:1px solid #d6a64f;border-radius:12px;padding:12px;background:linear-gradient(135deg,#594323,#2b2619)}  
+.mission-card h3{color:#ffdb8a;margin:0 0 8px}  
+footer{text-align:center;color:#8f9b86;font-size:11px;padding:18px}  
+@media(max-width:500px){  
+.resources{gap:5px;padding:8px}.resource{padding:8px 2px}.resource span{font-size:16px}.resource b{font-size:12px}  
+.map-building{width:76px;min-height:72px}.map-building .building-icon{font-size:26px}.map-building .building-name{font-size:10px}  
+nav button{padding:10px 12px;font-size:12px}.city-map{min-height:390px}  
+}  
+</style>  
+</head>  
+<body>  
+<header>  
+<h1>⚔️ نبرد پادشاهان ⚔️</h1>  
+<small>فرمانروایی کن، ارتش بساز و امپراتوری خود را گسترش بده</small>  
+</header>  
+<div class="resources">  
+<div class="resource"><span>🪙</span>طلا<b id="gold">300</b></div>  
+<div class="resource"><span>🌾</span>غذا<b id="food">300</b></div>  
+<div class="resource"><span>🪵</span>چوب<b id="wood">300</b></div>  
+<div class="resource"><span>🪨</span>سنگ<b id="stone">300</b></div>  
+</div>  
+<nav>  
+<button class="active" onclick="showTab('buildTab',this)">🏰 شهر</button>  
+<button onclick="showTab('armyTab',this)">⚔️ ارتش</button>  
+<button onclick="showTab('heroTab',this)">👑 قهرمانان</button>  
+</nav>  
+<main>  
+<section id="buildTab" class="tab active">  
+<h2 class="section-title">🏰 پایتخت پادشاهی</h2>  
+<div class="panel">  
+<div class="muted">برای مشاهدهٔ اطلاعات و ارتقای هر ساختمان، روی آن در نقشه بزن.</div>  
+<div class="city-map">  
+<div class="map-road"></div><div class="map-river"></div>  
+<div id="mapBuildings"></div>  
+</div>  
+</div>  
+<div id="buildingDetail" class="panel building-detail">  
+<h3>ساختمان انتخاب نشده</h3><p class="muted">یکی از ساختمان‌های نقشه را انتخاب کن.</p>  
+</div>  
+<div class="panel">  
+<h3 class="gold">📜 گزارش‌های پادشاهی</h3>  
+<div id="cityLogs" class="log-list">پادشاهی آمادهٔ آغاز است.</div>  
+</div>  
+</section>  
+<section id="armyTab" class="tab">  
+<h2 class="section-title">⚔️ ارتش پادشاهی</h2>  
+<div class="panel">  
+<h3 class="gold">🛡️ نیروهای آمادهٔ نبرد</h3>  
+<div id="army" class="card-grid"></div>  
+<div class="action-row"><button class="main-btn" onclick="raid()">⚔️ حمله به دشمن</button></div>  
+<div id="battleResult" class="notice" style="display:none;margin-top:12px"></div>  
+</div>  
+<div class="panel">  
+<h3 class="gold">🏹 آموزش سربازان</h3>  
+<div id="training" class="card-grid"></div>  
+</div>  
+<div class="panel">  
+<h3 class="gold">⏳ صف آموزش</h3>  
+<div id="trainingQueue"></div>  
+</div>  
+</section>  
+<section id="heroTab" class="tab">  
+<h2 class="section-title">👑 تالار قهرمانان</h2>  
+<div class="panel">  
+<div id="heroSummary" class="notice"></div>  
+<div class="action-row"><button class="main-btn" onclick="summonHero()">✨ احضار قهرمان — ۱۰۰۰ 🪙</button></div>  
+<p class="muted">هر بار احضار ۱۰۰۰ طلا هزینه دارد. قهرمانان تکراری برای ارتقای ستاره‌ای استفاده می‌شوند.</p>  
+</div>  
+<div id="cyrusMissionArea"></div>  
+<div id="heroes" class="card-grid"></div>  
+</section>  
+</main>  
+<footer>نبرد پادشاهان — نسخهٔ آفلاین</footer>  
+<script>  
+"use strict";  
+const SAVE_KEY="nabardKingsSave_NewStart_2026";  
+const buildingData=[  
+{id:"castle",name:"قلعه",icon:"🏰",desc:"مرکز فرمانروایی و تعیین‌کنندهٔ سقف ارتقای ساختمان‌ها.",cost:{gold:120,wood:100,stone:100}},  
+{id:"farm",name:"مزرعه",icon:"🌾",desc:"تولید غذای موردنیاز ارتش.",cost:{gold:45,wood:35,stone:20},production:{food:8}},  
+{id:"lumber",name:"کارگاه چوب‌بری",icon:"🪵",desc:"تولید چوب برای ساخت‌وساز.",cost:{gold:50,food:20,stone:25},production:{wood:7}},  
+{id:"quarry",name:"معدن سنگ",icon:"⛏️",desc:"استخراج سنگ برای توسعهٔ پادشاهی.",cost:{gold:55,food:20,wood:25},production:{stone:6}},  
+{id:"storehouse",name:"انبار",icon:"🏚️",desc:"افزایش ظرفیت نگهداری منابع.",cost:{gold:70,wood:60,stone:40}},  
+{id:"barracks",name:"پادگان",icon:"🛡️",desc:"محل آموزش نیروهای پیاده.",cost:{gold:90,wood:80,stone:50}},  
+{id:"stable",name:"اصطبل",icon:"🐎",desc:"محل آموزش سواره‌نظام.",cost:{gold:110,wood:100,stone:70}},  
+{id:"archery",name:"میدان کمانداران",icon:"🏹",desc:"محل آموزش نیروهای تیرانداز.",cost:{gold:85,wood:90,stone:45}},  
+{id:"tax",name:"دارالخراج",icon:"🪙",desc:"گردآوری مالیات و افزایش درآمد طلا.",cost:{gold:100,wood:70,stone:60},production:{gold:5}}  
+];  
+const unitData=[  
+{id:"swordsman",name:"شمشیرزن",icon:"⚔️",time:60,power:10,cost:{gold:15,food:20}},  
+{id:"archer",name:"کماندار",icon:"🏹",time:90,power:12,cost:{gold:20,food:25,wood:5}},  
+{id:"spearman",name:"نیزه‌دار",icon:"🔱",time:110,power:14,cost:{gold:22,food:28,wood:4}},  
+{id:"knight",name:"شوالیه",icon:"🐎",time:180,power:25,cost:{gold:40,food:45}},  
+{id:"mountedArcher",name:"کماندار سواره",icon:"🏇",time:220,power:30,cost:{gold:45,food:50,wood:8}},  
+{id:"elephant",name:"فیل جنگی",icon:"🐘",time:360,power:55,cost:{gold:80,food:90,wood:20}},  
+{id:"immortal",name:"جاویدان",icon:"🛡️",time:480,power:75,cost:{gold:100,food:110,wood:15,stone:15}}  
+];  
+const heroData=[  
+{id:"kaveh",name:"کاوه آهنگر",rarity:"حماسی",power:180,role:"قهرمان قیام"},  
+{id:"zal",name:"زال",rarity:"اسطوره‌ای",power:260,role:"پهلوان سپیدموی"},  
+{id:"fereydun",name:"فریدون",rarity:"افسانه‌ای",power:350,role:"شاه پیشدادی"},  
+{id:"sohrab",name:"سهراب",rarity:"حماسی",power:190,role:"جنگجوی جوان"},  
+{id:"arash",name:"آرش کمانگیر",rarity:"اسطوره‌ای",power:270,role:"تیرانداز افسانه‌ای"},  
+{id:"esfandiyar",name:"اسفندیار",rarity:"افسانه‌ای",power:370,role:"رویین‌تن"},  
+{id:"rostam",name:"رستم",rarity:"افسانه‌ای",power:400,role:"جهان‌پهلوان"},  
+{id:"cyrus",name:"کوروش بزرگ",rarity:"افسانه‌ای",power:420,role:"شاهنشاه هخامنشی"},  
+{id:"jamshid",name:"جمشید",rarity:"اسطوره‌ای",power:280,role:"شاه پیشدادی"},  
+{id:"manouchehr",name:"منوچهر",rarity:"حماسی",power:185,role:"پادشاه ایران"},  
+{id:"keykhosrow",name:"کیخسرو",rarity:"اسطوره‌ای",power:290,role:"شاه دادگر"},  
+{id:"bizhan",name:"بیژن",rarity:"نادر",power:130,role:"جنگجوی دلاور"},  
+{id:"gordafarid",name:"گردآفرید",rarity:"حماسی",power:200,role:"بانوی جنگاور"},  
+{id:"ariobarzan",name:"آریوبرزن",rarity:"اسطوره‌ای",power:300,role:"سردار پارسی"},  
+{id:"surena",name:"سورنا",rarity:"افسانه‌ای",power:380,role:"سردار بزرگ اشکانی"},  
+{id:"garshasp",name:"گرشاسپ",rarity:"اسطوره‌ای",power:295,role:"پهلوان اساطیری"},  
+{id:"gudarz",name:"گودرز",rarity:"نادر",power:145,role:"سپهسالار"},  
+{id:"giv",name:"گیو",rarity:"نادر",power:135,role:"پهلوان ایرانی"},  
+{id:"rostamFarrokhzad",name:"رستم فرخزاد",rarity:"حماسی",power:210,role:"فرماندهٔ ساسانی"},  
+{id:"atossa",name:"آتوسا",rarity:"اسطوره‌ای",power:275,role:"ملکهٔ هخامنشی"},  
+{id:"arash2",name:"آرش دوم",rarity:"غیرمعمول",power:90,role:"کماندار پارسی"}  
+];  
+const rarityChances=[  
+{rarity:"معمولی",chance:30},  
+{rarity:"غیرمعمول",chance:25},  
+{rarity:"نادر",chance:20},  
+{rarity:"حماسی",chance:13},  
+{rarity:"اسطوره‌ای",chance:9},  
+{rarity:"افسانه‌ای",chance:3}  
+];  
+const heroVisuals=[  
+["#8b3f2d","#d6a36a"],["#c8c8c0","#e5b783"],["#7b542c","#d6a16c"],  
+["#a64b34","#e2b27c"],["#526c85","#d4a47b"],["#9b7335","#e2b27c"],  
+["#75452c","#d29a69"],["#9b743c","#e5b982"],["#79539a","#d6a77d"],  
+["#805b3b","#d8a878"],["#536c50","#d5a77d"],["#8b5939","#d7a47a"],  
+["#8a4051","#e0b48d"],["#a07a3d","#d5a477"],["#5b4540","#d9a77a"],  
+["#526a39","#d5a276"],["#73513b","#d5a176"],["#8b6842","#d8aa7b"],  
+["#6a5142","#d4a477"],["#8a694b","#e3b58a"],["#6b7590","#d5a77e"]  
+];  
+const heroLooks={  
+kaveh:{hair:"#211710",beard:"long",helmet:"none",crown:"none",age:48,face:"strong"},  
+zal:{hair:"#dedbd0",beard:"long",helmet:"none",crown:"none",age:72,face:"long"},  
+fereydun:{hair:"#67452b",beard:"royal",helmet:"none",crown:"gold",age:55,face:"noble"},  
+sohrab:{hair:"#241b18",beard:"none",helmet:"none",crown:"none",age:23,face:"young"},  
+arash:{hair:"#302019",beard:"short",helmet:"archer",crown:"none",age:34,face:"sharp"},  
+esfandiyar:{hair:"#6a3d22",beard:"short",helmet:"gold",crown:"none",age:38,face:"strong"},  
+rostam:{hair:"#201511",beard:"massive",helmet:"none",crown:"none",age:45,face:"massive"},  
+cyrus:{hair:"#38251b",beard:"royal",helmet:"none",crown:"royal",age:42,face:"noble"},  
+jamshid:{hair:"#482d1c",beard:"royal",helmet:"none",crown:"sun",age:50,face:"noble"},  
+manouchehr:{hair:"#302018",beard:"short",helmet:"gold",crown:"none",age:46,face:"square"},  
+keykhosrow:{hair:"#3b2920",beard:"royal",helmet:"none",crown:"silver",age:58,face:"long"},  
+bizhan:{hair:"#3a2118",beard:"none",helmet:"none",crown:"none",age:25,face:"young"},  
+gordafarid:{hair:"#382018",beard:"none",helmet:"warrior",crown:"none",age:27,face:"sharp",female:true},  
+ariobarzan:{hair:"#211812",beard:"short",helmet:"warrior",crown:"none",age:39,face:"square"},  
+surena:{hair:"#30221a",beard:"royal",helmet:"none",crown:"none",age:44,face:"noble"},  
+garshasp:{hair:"#211713",beard:"massive",helmet:"warrior",crown:"none",age:50,face:"massive"},  
+gudarz:{hair:"#9b8973",beard:"long",helmet:"none",crown:"none",age:67,face:"old"},  
+giv:{hair:"#513522",beard:"short",helmet:"none",crown:"none",age:32,face:"sharp"},  
+rostamFarrokhzad:{hair:"#241a15",beard:"royal",helmet:"gold",crown:"none",age:48,face:"square"},  
+atossa:{hair:"#211511",beard:"none",helmet:"none",crown:"royal",age:36,face:"noble",female:true},  
+arash2:{hair:"#4b3020",beard:"none",helmet:"archer",crown:"none",age:22,face:"young"}  
+};  
+let gameState={  
+resources:{gold:300,food:300,wood:300,stone:300},  
+buildings:{castle:1,farm:1,lumber:1,quarry:1,storehouse:1,barracks:1,stable:1,archery:1,tax:1},  
+army:{swordsman:0,archer:0,spearman:0,knight:0,mountedArcher:0,elephant:0,immortal:0},  
+heroes:[],trainingQueue:[],cyrusMissionCompleted:false,  
+logs:["پادشاهی شما بنیان‌گذاری شد."],lastSave:Date.now()  
+};  
+let selectedBuilding=null;  
+let nextQueueId=1;  
+function saveGame(){  
+try{gameState.lastSave=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(gameState))}  
+catch(e){console.warn("ذخیره‌سازی انجام نشد",e)}  
+}  
+function loadGame(){  
+try{  
+const raw=localStorage.getItem(SAVE_KEY);  
+if(!raw)return;  
+const d=JSON.parse(raw);  
+if(!d||typeof d!=="object")return;  
+gameState.resources={...gameState.resources,...d.resources};  
+gameState.buildings={...gameState.buildings,...d.buildings};  
+gameState.army={...gameState.army,...d.army};  
+gameState.heroes=Array.isArray(d.heroes)?d.heroes:[];  
+gameState.trainingQueue=Array.isArray(d.trainingQueue)?d.trainingQueue:[];  
+gameState.cyrusMissionCompleted=!!d.cyrusMissionCompleted;  
+gameState.logs=Array.isArray(d.logs)?d.logs:gameState.logs;  
+}catch(e){console.warn("ذخیرهٔ قبلی خوانده نشد",e)}  
+}  
+function fmt(n){return Math.floor(Number(n)||0).toLocaleString("fa-IR")}  
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}  
+function addLog(m){gameState.logs.unshift(m);gameState.logs=gameState.logs.slice(0,35);renderLogs()}  
+function renderLogs(){  
+const el=document.getElementById("cityLogs");  
+if(el)el.innerHTML=gameState.logs.map(x=>`<div>• ${escapeHTML(x)}</div>`).join("");  
+}  
+function renderResources(){  
+["gold","food","wood","stone"].forEach(k=>{const el=document.getElementById(k);if(el)el.textContent=fmt(gameState.resources[k])});  
+}  
+function canPay(cost){return Object.entries(cost||{}).every(([k,v])=>(gameState.resources[k]||0)>=v)}  
+function pay(cost){  
+if(!canPay(cost))return false;  
+for(const [k,v] of Object.entries(cost||{}))gameState.resources[k]-=v;  
+return true;  
+}  
+function addResources(values){for(const [k,v] of Object.entries(values||{}))if(k in gameState.resources)gameState.resources[k]+=v}  
+function formatCost(cost){  
+const names={gold:"طلا",food:"غذا",wood:"چوب",stone:"سنگ"};  
+return Object.entries(cost||{}).map(([k,v])=>`${names[k]||k}: ${fmt(v)}`).join("، ");  
+}  
+function showTab(id,button){  
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));  
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));  
+const target=document.getElementById(id);if(target)target.classList.add("active");  
+if(button)button.classList.add("active");  
+}  
+function getCastleLimit(){return Math.max(1,(gameState.buildings.castle||1)+2)}  
+function buildingCost(b,level){  
+const out={},m=Math.pow(level,1.55);  
+for(const [k,v] of Object.entries(b.cost||{}))out[k]=Math.ceil(v*m);  
+return out;  
+}  
+function renderMap(){  
+const holder=document.getElementById("mapBuildings");if(!holder)return;  
+const positions=[[42,39],[10,12],[72,12],[10,66],[72,66],[42,8],[42,72],[10,39],[72,39]];  
+holder.innerHTML=buildingData.map((b,i)=>{  
+const [left,top]=positions[i],level=gameState.buildings[b.id]||1;  
+return `<button class="map-building ${selectedBuilding===b.id?"selected":""}" style="left:${left}%;top:${top}%" onclick="selectBuilding('${b.id}')"><span class="building-icon">${b.icon}</span><span class="building-name">${b.name}</span><span class="building-level">سطح ${fmt(level)}</span></button>`;  
+}).join("");  
+}  
+function selectBuilding(id){selectedBuilding=id;renderMap();renderBuildingDetail()}  
+function renderBuildingDetail(){  
+const el=document.getElementById("buildingDetail");if(!el)return;  
+const b=buildingData.find(x=>x.id===selectedBuilding);  
+if(!b){el.innerHTML="<h3>ساختمان انتخاب نشده</h3><p class='muted'>یکی از ساختمان‌های نقشه را انتخاب کن.</p>";return}  
+const level=gameState.buildings[b.id]||1,cost=buildingCost(b,level);  
+const production=b.production?Object.entries(b.production).map(([k,v])=>`${{gold:"طلا",food:"غذا",wood:"چوب",stone:"سنگ"}[k]}: ${v*level} در هر ثانیه`).join("، "):"این ساختمان تولید مستقیم منابع ندارد.";  
+const locked=level>=getCastleLimit();  
+el.innerHTML=`<h3>${b.icon} ${b.name}</h3><p>${b.desc}</p><p>سطح فعلی: <b class="gold">${fmt(level)}</b></p><p class="muted">${production}</p><p class="muted">هزینهٔ ارتقا: ${formatCost(cost)}</p>${locked?`<div class="notice">برای ارتقای بیشتر، ابتدا قلعه را ارتقا بده. سقف فعلی سطح ${getCastleLimit()} است.</div>`:`<div class="action-row"><button class="main-btn" onclick="upgradeBuilding('${b.id}')">⬆️ ارتقای ساختمان</button></div>`}`;  
+}  
+function upgradeBuilding(id){  
+const b=buildingData.find(x=>x.id===id);if(!b)return;  
+const level=gameState.buildings[id]||1;  
+if(id!=="castle"&&level>=getCastleLimit()){alert("ابتدا باید قلعه را ارتقا بدهی.");return}  
+if(!pay(buildingCost(b,level))){alert("منابع کافی برای ارتقا نداری.");return}  
+gameState.buildings[id]=level+1;  
+addLog(`${b.name} به سطح ${level+1} ارتقا یافت.`);  
+renderAll();saveGame();  
+}  
+function productionTick(){  
+for(const b of buildingData){  
+if(!b.production)continue;  
+const level=gameState.buildings[b.id]||1;  
+for(const [r,n] of Object.entries(b.production))gameState.resources[r]+=n*level;  
+}  
+}  
+function renderArmy(){  
+const el=document.getElementById("army");if(!el)return;  
+el.innerHTML=unitData.map(u=>`<div class="game-card"><div class="big-icon">${u.icon}</div><h3>${u.name}</h3><p>تعداد: <b class="gold">${fmt(gameState.army[u.id]||0)}</b></p><p>قدرت هر سرباز: ${u.power}</p></div>`).join("");  
+}  
+function renderTraining(){  
+const el=document.getElementById("training");if(!el)return;  
+el.innerHTML=unitData.map(u=>{  
+const building=u.id==="knight"||u.id==="mountedArcher"?"stable":u.id==="archer"?"archery":"barracks";  
+const required=u.id==="elephant"?2:u.id==="immortal"?3:1;  
+const ready=(gameState.buildings[building]||0)>=required;  
+return `<div class="game-card"><div class="big-icon">${u.icon}</div><h3>${u.name}</h3><p>زمان هر سرباز: ${u.time} ثانیه</p><p>هزینه: ${formatCost(u.cost)}</p>${ready?`<div class="action-row"><button class="main-btn" onclick="trainUnit('${u.id}',1)">آموزش ۱ نفر</button><button class="main-btn" onclick="trainUnit('${u.id}',5)">آموزش ۵ نفر</button></div>`:`<p class="muted">ساختمان مربوطه را ارتقا بده.</p>`}</div>`;  
+}).join("");  
+}  
+function trainUnit(id,amount){  
+const u=unitData.find(x=>x.id===id);if(!u||![1,5].includes(amount))return;  
+const cost={};for(const [k,v] of Object.entries(u.cost))cost[k]=v*amount;  
+if(!pay(cost)){alert("منابع کافی برای آموزش نداری.");return}  
+const totalTime=u.time*amount;  
+gameState.trainingQueue.push({queueId:nextQueueId++,unitId:id,amount,finishAt:Date.now()+totalTime*1000,totalTime});  
+addLog(`آموزش ${amount} ${u.name} آغاز شد.`);  
+renderAll();saveGame();  
+}  
+function processTraining(){  
+const now=Date.now(),completed=[];  
+gameState.trainingQueue=gameState.trainingQueue.filter(item=>{  
+if(item.finishAt<=now){completed.push(item);return false}return true;  
+});  
+completed.forEach(item=>{  
+gameState.army[item.unitId]=(gameState.army[item.unitId]||0)+item.amount;  
+const u=unitData.find(x=>x.id===item.unitId);  
+addLog(`${item.amount} ${u?u.name:"سرباز"} آموزش دیدند و آماده‌اند.`);  
+});  
+if(completed.length){renderAll();saveGame()}  
+}  
+function renderTrainingQueue(){  
+const el=document.getElementById("trainingQueue");if(!el)return;  
+if(!gameState.trainingQueue.length){el.innerHTML="<p class='muted'>صف آموزش خالی است.</p>";return}  
+el.innerHTML=gameState.trainingQueue.map(item=>{  
+const u=unitData.find(x=>x.id===item.unitId);  
+const remaining=Math.max(0,Math.ceil((item.finishAt-Date.now())/1000));  
+const percent=Math.max(0,Math.min(100,100-remaining/item.totalTime*100));  
+return `<div class="queue-item"><div><b>${u?u.icon+" "+u.name:"سرباز"}</b> × ${item.amount}<div class="progress"><span style="width:${percent}%"></span></div><small>زمان باقی‌مانده: ${fmt(remaining)} ثانیه</small></div></div>`;  
+}).join("");  
+}  
+function totalArmyPower(){  
+return unitData.reduce((sum,u)=>sum+(gameState.army[u.id]||0)*u.power,0);  
+}  
+function totalHeroPower(){  
+return gameState.heroes.reduce((sum,h)=>{  
+const d=heroData.find(x=>x.id===h.id);  
+return sum+(d?d.power*(1+(Math.max(1,h.stars||1)-1)*.25):0);  
+},0);  
+}  
+function raid(){  
+const power=totalArmyPower()+totalHeroPower(),result=document.getElementById("battleResult");  
+if(power<50){alert("قدرت ارتش برای حمله کافی نیست. ابتدا نیرو آموزش بده.");return}  
+const enemy=Math.floor(100+Math.random()*Math.max(150,power*.85));  
+let message="";  
+if(power>=enemy){  
+const reward={gold:Math.floor(80+Math.random()*100),food:Math.floor(60+Math.random()*80),wood:Math.floor(35+Math.random()*55),stone:Math.floor(25+Math.random()*45)};  
+addResources(reward);  
+if(Math.random()<.25){  
+const available=unitData.filter(u=>(gameState.army[u.id]||0)>0);  
+if(available.length){const v=available[Math.floor(Math.random()*available.length)];gameState.army[v.id]--;message=`یک ${v.name} در نبرد از دست رفت. `}  
+}  
+message="پیروزی! "+message+"پاداش: "+formatCost(reward);  
+addLog("ارتش در حمله پیروز شد و غنیمت به دست آورد.");  
+}else{  
+const available=unitData.filter(u=>(gameState.army[u.id]||0)>0);  
+if(available.length){  
+const v=available[Math.floor(Math.random()*available.length)];  
+const loss=Math.min(gameState.army[v.id],Math.max(1,Math.ceil(gameState.army[v.id]*.1)));  
+gameState.army[v.id]-=loss;message=`شکست! ${loss} نفر از ${v.name} از دست رفتند.`;  
+}else message="شکست در نبرد! قهرمانان به‌تنهایی نتوانستند پیروز شوند.";  
+addLog("حمله ناموفق بود و بخشی از نیروها از دست رفتند.");  
+}  
+if(result){result.style.display="block";result.textContent=`قدرت شما: ${fmt(power)} | قدرت دشمن: ${fmt(enemy)} — ${message}`}  
+renderAll();saveGame();  
+}  
+function heroPortrait(hero){  
+const i=heroData.findIndex(h=>h.id===hero.id);  
+const [armor,skin]=heroVisuals[Math.max(0,i)];  
+const look=heroLooks[hero.id]||heroLooks.kaveh;  
+const w=look.face==="massive"?49:look.face==="long"?36:look.face==="young"?34:look.face==="square"?45:40;  
+const beard=look.beard==="none"?"":look.beard==="massive"?  
+`<path d="M${120-w} 145 Q120 242 ${120+w} 145 L150 205 Q120 265 90 205Z" fill="${look.hair}"/>`:  
+look.beard==="long"?`<path d="M${120-w} 145 Q120 245 ${120+w} 145 L145 195 Q120 240 95 195Z" fill="${look.hair}"/>`:  
+`<path d="M${120-w+8} 150 Q120 215 ${120+w-8} 150 L140 185 Q120 210 100 185Z" fill="${look.hair}"/>`;  
+const hair=`  
+<path d="M${120-w-5} 115 Q${120-w-12} 27 120 25 Q${120+w+12} 27 ${120+w+5} 115 L${120+w-8} 89 Q120 58 ${120-w+8} 89Z" fill="${look.hair}"/>`;  
+const crown=look.crown==="none"?"":`  
+<path d="M${120-w} 78 L${120-w-5} 35 L100 57 L120 12 L140 57 L${120+w+5} 35 L${120+w} 78Z" fill="${look.crown==="silver"?"#c9d4d8":"#d7ae53"}" stroke="#ffe4a0" stroke-width="4"/>  
+<circle cx="120" cy="43" r="6" fill="#a92e28"/>`;  
+const helmet=look.helmet==="none"?"":`  
+<path d="M${120-w-5} 100 Q120 8 ${120+w+5} 100 L${120+w-10} 81 Q120 63 ${120-w+10} 81Z" fill="#a77c3e" stroke="#f4d28a" stroke-width="5"/>`;  
+const sideHair=look.female?`  
+<path d="M${120-w-5} 82 Q48 65 62 205 L84 235 L91 143Z M${120+w+5} 82 Q192 65 178 205 L156 235 L149 143Z" fill="${look.hair}"/>`:"";  
+const faceShape=look.face==="long"?  
+`<path d="M${120-w} 93 Q${120-w+5} 177 120 205 Q${120+w-5} 177 ${120+w} 93 Q120 65 ${120-w} 93Z"`:  
+`<path d="M${120-w} 105 Q${120-w+2} 176 120 198 Q${120+w-2} 176 ${120+w} 105 Q120 62 ${120-w} 105Z"`;  
+const svg=`  
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300">  
+<defs>  
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="${armor}"/><stop offset="1" stop-color="#101711"/></linearGradient>  
+<linearGradient id="skin" x2=".8" y2="1"><stop stop-color="#f6d4ad"/><stop offset="1" stop-color="${skin}"/></linearGradient>  
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f4d58c"/><stop offset="1" stop-color="${armor}"/></linearGradient>  
+</defs>  
+<rect width="240" height="300" fill="url(#bg)"/>  
+<circle cx="120" cy="110" r="110" fill="#fff0bd" opacity=".12"/>  
+<path d="M8 300 Q20 215 75 205 L165 205 Q220 215 232 300Z" fill="url(#metal)" stroke="#d7b76e" stroke-width="5"/>  
+<path d="M75 300 L94 220 L120 250 L146 220 L165 300Z" fill="#17231c" stroke="#d7b76e" stroke-width="3"/>  
+${sideHair}${hair}${helmet}  
+${faceShape} fill="url(#skin)" stroke="#5b3827" stroke-width="3"/>  
+<path d="M${120-w+10} 119 Q${120-w/2} 105 113 119 M127 119 Q${120+w/2} 105 ${120+w-10} 119" stroke="#281b16" stroke-width="5" fill="none" stroke-linecap="round"/>  
+<path d="M${120-w+12} 135 Q${120-w/2} 140 113 134 M127 134 Q${120+w/2} 140 ${120+w-12} 135" stroke="#211914" stroke-width="3" fill="none"/>  
+<path d="M120 128 L113 153 L126 156" stroke="#a36d50" stroke-width="3" fill="none"/>  
+<path d="M104 174 Q120 181 136 174" stroke="#713e32" stroke-width="4" fill="none"/>  
+${beard}${crown}  
+<path d="M17 290 L52 235 M223 290 L188 235" stroke="#e5c57e" stroke-width="5" opacity=".7"/>  
+<rect x="4" y="4" width="232" height="292" rx="8" fill="none" stroke="#e5c57e" stroke-width="4"/>  
+</svg>`;  
+return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);  
+}  
+function getOwnedHero(id){return gameState.heroes.find(h=>h.id===id)}  
+function summonHero(){  
+const SUMMON_COST=1000;  
+if(gameState.resources.gold<SUMMON_COST){  
+alert("برای احضار قهرمان به ۱۰۰۰ سکهٔ طلا نیاز داری!");  
+return;  
+}  
+const roll=Math.random()*100;  
+let total=0,selected="معمولی";  
+for(const r of rarityChances){total+=r.chance;if(roll<total){selected=r.rarity;break}}  
+const pool=heroData.filter(h=>h.rarity===selected);  
+const hero=pool[Math.floor(Math.random()*pool.length)];  
+if(!hero){alert("خطا در احضار قهرمان.");return}  
+gameState.resources.gold-=SUMMON_COST;  
+const owned=getOwnedHero(hero.id);  
+if(owned){  
+owned.duplicateCount=(owned.duplicateCount||0)+1;  
+addLog(`نسخهٔ تکراری ${hero.name} دریافت شد.`);  
+alert(`${hero.name} تکراری به دست آمد!`);  
+}else{  
+gameState.heroes.push({id:hero.id,stars:1,duplicateCount:0,active:false});  
+addLog(`${hero.name} با درجهٔ ${hero.rarity} به تالار قهرمانان پیوست.`);  
+alert(`${hero.name} به دست آمد!`);  
+}  
+renderAll();saveGame();  
+}  
+function upgradeHero(id){  
+const h=getOwnedHero(id);if(!h)return;  
+if((h.duplicateCount||0)<1){alert("برای ارتقای ستاره‌ای به نسخهٔ تکراری نیاز داری.");return}  
+if((h.stars||1)>=5){alert("این قهرمان به حداکثر ۵ ستاره رسیده است.");return}  
+h.duplicateCount--;h.stars=(h.stars||1)+1;  
+addLog(`${heroData.find(x=>x.id===id).name} به ${h.stars} ستاره ارتقا یافت.`);  
+renderAll();saveGame();  
+}  
+function toggleHero(id){  
+const h=getOwnedHero(id);if(!h)return;  
+h.active=!h.active;renderAll();saveGame();  
+}  
+function cyrusMission(){  
+const cyrus=getOwnedHero("cyrus");  
+if(!cyrus){alert("برای فعال‌کردن مأموریت باید کوروش بزرگ را به دست بیاوری.");return}  
+if(gameState.cyrusMissionCompleted){alert("این مأموریت قبلاً تکمیل شده است.");return}  
+const power=totalArmyPower()+totalHeroPower();  
+if(power<1500||gameState.resources.gold<1000){  
+alert("برای این مأموریت به قدرت کل ۱۵۰۰ و ۱۰۰۰ طلا نیاز داری.");return;  
+}  
+gameState.resources.gold+=500;  
+cyrus.stars=Math.min(5,(cyrus.stars||1)+1);  
+gameState.cyrusMissionCompleted=true;  
+addLog("مأموریت کوروش بزرگ با موفقیت تکمیل شد.");  
+alert("مأموریت انجام شد! ۵۰۰ طلا پاداش گرفتی و کوروش یک ستاره ارتقا یافت.");  
+renderAll();saveGame();  
+}  
+function renderHeroes(){  
+const summary=document.getElementById("heroSummary");  
+const holder=document.getElementById("heroes");  
+if(!summary||!holder)return;  
+summary.innerHTML=`قهرمانان به‌دست‌آمده: <b class="gold">${gameState.heroes.length}</b> از ${heroData.length} | قدرت قهرمانان: <b class="gold">${fmt(totalHeroPower())}</b>`;  
+const cyrus=getOwnedHero("cyrus");  
+const mission=document.getElementById("cyrusMissionArea");  
+if(mission){  
+mission.innerHTML=cyrus&&!gameState.cyrusMissionCompleted?`  
+<div class="panel mission-card">  
+<h3>🏛️ مأموریت ویژهٔ کوروش بزرگ</h3>  
+<p>با قدرت کل حداقل ۱۵۰۰ و پرداخت ۱۰۰۰ طلا، مأموریت را انجام بده و ۵۰۰ طلا پاداش بگیر؛ کوروش نیز یک ستاره ارتقا می‌یابد.</p>  
+<button class="main-btn" onclick="cyrusMission()">انجام مأموریت</button>  
+</div>`:"";  
+}  
+if(!gameState.heroes.length){  
+holder.innerHTML="<div class='panel muted'>هنوز قهرمانی نداری. برای دریافت قهرمان، دکمهٔ احضار را بزن.</div>";  
+return;  
+}  
+holder.innerHTML=gameState.heroes.map(owned=>{  
+const h=heroData.find(x=>x.id===owned.id);if(!h)return "";  
+const stars=Math.max(1,owned.stars||1);  
+return `<div class="game-card hero-card">  
+<img src="${heroPortrait(h)}" alt="${h.name}">  
+<div class="hero-info">  
+<h3>${h.name}</h3>  
+<div class="rarity rarity-${h.rarity}">${h.rarity}</div>  
+<div class="stars">${"★".repeat(stars)}${"☆".repeat(5-stars)}</div>  
+<p>${h.role}</p>  
+<p>قدرت: <b class="gold">${fmt(h.power*(1+(stars-1)*.25))}</b></p>  
+<p>نسخهٔ تکراری: ${fmt(owned.duplicateCount||0)}</p>  
+<div class="action-row">  
+<button class="main-btn" onclick="toggleHero('${h.id}')">${owned.active?"غیرفعال‌کردن":"فعال‌کردن"}</button>  
+<button class="main-btn" onclick="upgradeHero('${h.id}')">ارتقای ستاره</button>  
+</div>  
+<p>${owned.active?"<span class='gold'>● قهرمان فعال</span>":"غیرفعال"}</p>  
+</div></div>`;  
+}).join("");  
+}  
+function renderAll(){  
+renderResources();  
+renderMap();  
+renderBuildingDetail();  
+renderArmy();  
+renderTraining();  
+renderTrainingQueue();  
+renderHeroes();  
+renderLogs();  
+}  
+function startGame(){  
+loadGame();  
+renderAll();  
+setInterval(()=>{  
+productionTick();  
+processTraining();  
+renderResources();  
+renderTrainingQueue();  
+saveGame();  
+},1000);  
+setInterval(()=>{  
+renderMap();  
+renderBuildingDetail();  
+},5000);  
+addLog("پادشاهی آماده است. فرمانروایی را آغاز کن!");  
+}  
+window.addEventListener("beforeunload",saveGame);  
+startGame();  
+</script>  
+</body>  
+</html>
